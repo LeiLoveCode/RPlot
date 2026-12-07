@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rplot"
+version = "0.7.0"
+description = "RPlot — 面向顶级期刊投稿的 2D 科学绘图桌面应用"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-only" }
+authors = [{ name = "RPlot" }]
+keywords = ["scientific-visualization", "qt", "pyqtgraph", "publication"]
+
+dependencies = [
+    "PySide6-Essentials>=6.6",
+    "pyqtgraph>=0.14",
+    "PyOpenGL>=3.1",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "pyarrow>=14.0",
+    "openpyxl>=3.1",
+    "xlrd>=2.0",
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.4"]
+
+[project.gui-scripts]
+rplot = "rplot.app.main:main"
+
+[tool.setuptools.packages.find]
+include = ["rplot*"]
+
+[tool.setuptools.package-data]
+"rplot.resources" = ["icons/*.svg", "qss/*.qss"]

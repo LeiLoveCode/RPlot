@@ -1,0 +1,14 @@
+# Stage 1：GUI 骨架
+PySide6-Essentials>=6.6
+# Stage 2：大文件 I/O、列模型与 Parquet 缓存
+pandas>=2.1
+pyarrow>=14.0
+openpyxl>=3.1
+xlrd>=2.0
+# Stage 3+：交互渲染、信号处理、出版级导出
+pyqtgraph>=0.14
+PyOpenGL>=3.1
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pillow>=10.0
