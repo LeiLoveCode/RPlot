@@ -66,6 +66,7 @@ from ..ui.import_dialog import ColumnSelectionDialog, ImportProgressDialog
 from ..ui.panels import DataPanel, HistoryPanel, InspectorPanel
 from ..ui.peak_annotation_dialog import PeakAnnotationDialog
 from ..ui.processing_dialog import ProcessingDialog
+from ..ui.unsaved_dialog import UnsavedChangesDialog
 from .theme import ACCENT, apply_theme, plot_colors
 from .i18n import (
     apply_language,
@@ -787,12 +788,14 @@ class MainWindow(QMainWindow):
     def _on_import(self) -> None:
         path, _selected_filter = QFileDialog.getOpenFileName(
             self,
-            "导入科学数据",
+            tr("导入科学数据"),
             "",
-            "数据文件 (*.csv *.tsv *.txt *.xlsx *.xls);;"
-            "CSV / TSV (*.csv *.tsv *.txt);;"
-            "Excel (*.xlsx *.xls);;"
-            "所有文件 (*.*)",
+            tr(
+                "数据文件 (*.csv *.tsv *.txt *.xlsx *.xls);;"
+                "CSV / TSV (*.csv *.tsv *.txt);;"
+                "Excel (*.xlsx *.xls);;"
+                "所有文件 (*.*)"
+            ),
         )
         if path:
             self._accept_files([path])
@@ -2609,34 +2612,12 @@ class MainWindow(QMainWindow):
             if self._project_path
             else tr("未命名工程")
         )
-        box = QMessageBox(self)
-        box.setWindowTitle(tr("未保存的更改"))
-        box.setIcon(QMessageBox.Icon.Warning)
-        if current_language() == "zh":
-            box.setText(f"「{name}」有尚未保存的更改。")
-        else:
-            box.setText(f"“{name}” has unsaved changes.")
-        box.setInformativeText(tr("保存后再继续，或放弃这些更改。"))
-        save_button = box.addButton(
-            tr("保存"), QMessageBox.ButtonRole.AcceptRole
-        )
-        discard_button = box.addButton(
-            tr("放弃更改"), QMessageBox.ButtonRole.DestructiveRole
-        )
-        box.addButton(tr("取消"), QMessageBox.ButtonRole.RejectRole)
-        box.setDefaultButton(save_button)
-        box.exec()
-        clicked = box.clickedButton()
-        if clicked is None:
-            return "cancel"
-        # PySide may hand back a different Python wrapper for the same C++
-        # button, so identity checks are unreliable.  Use the button role.
-        role = box.buttonRole(clicked)
-        if role == QMessageBox.ButtonRole.AcceptRole:
-            return "save"
-        if role == QMessageBox.ButtonRole.DestructiveRole:
-            return "discard"
-        return "cancel"
+        dialog = UnsavedChangesDialog(name, self)
+        try:
+            dialog.exec()
+            return dialog.choice()
+        finally:
+            dialog.deleteLater()
 
     def _default_project_dir(self) -> Path:
         if self._project_path:
@@ -2681,9 +2662,9 @@ class MainWindow(QMainWindow):
             )
             chosen, _selected_filter = QFileDialog.getSaveFileName(
                 self,
-                "保存 RPlot 工程",
+                tr("保存 RPlot 工程"),
                 default,
-                "RPlot 工程 (*.rplot);;所有文件 (*.*)",
+                tr("RPlot 工程 (*.rplot);;所有文件 (*.*)"),
             )
             if not chosen:
                 return False
@@ -2770,9 +2751,9 @@ class MainWindow(QMainWindow):
 
         path, _selected_filter = QFileDialog.getOpenFileName(
             self,
-            "打开 RPlot 工程",
+            tr("打开 RPlot 工程"),
             str(self._default_project_dir()),
-            "RPlot 工程 (*.rplot);;所有文件 (*.*)",
+            tr("RPlot 工程 (*.rplot);;所有文件 (*.*)"),
         )
         if not path:
             return
@@ -3410,6 +3391,9 @@ class MainWindow(QMainWindow):
                 self._start_save(after=("close", None))
                 event.ignore()
                 return
+            # Discard: clear the flag so a second close request cannot
+            # re-open the prompt while the window is already closing.
+            self._project_dirty = False
         if self._export_progress_dialog is not None:
             self._close_export_progress()
         if self._progress_dialog is not None:

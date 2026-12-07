@@ -977,6 +977,98 @@ _EN: dict[str, str] = {
     "显示状态": "Visibility",
     "类型": "Type",
     "状态": "Status",
+    "选择绘图列": "Select plot columns",
+    "导入科学数据": "Import scientific data",
+    "保存 RPlot 工程": "Save RPlot project",
+    "打开 RPlot 工程": "Open RPlot project",
+    "PNG 位图 (*.png)": "PNG image (*.png)",
+    "TIFF 位图 (*.tif *.tiff)": "TIFF image (*.tif *.tiff)",
+    "PDF 矢量图 (*.pdf)": "PDF vector (*.pdf)",
+    "SVG 矢量图 (*.svg)": "SVG vector (*.svg)",
+    "EPS 矢量图 (*.eps)": "EPS vector (*.eps)",
+    "如 #": "e.g. #",
+    "检测到已有缓存；选择相同列时将直接读取缓存": (
+        "A cache already exists · choosing the same columns loads it directly"
+    ),
+    "列类型自动推断": "column types inferred automatically",
+    "数值": "Numeric",
+    "日期": "Date",
+    "Matplotlib 渲染 · 期刊尺寸 · 矢量 / 位图输出": (
+        "Matplotlib rendering · journal sizes · vector / raster output"
+    ),
+    "嵌入字体": "Embedded fonts",
+    "导出": "Export",
+    "正在准备读取…": "Preparing to read…",
+    "正在取消，请稍候…": "Cancelling, please wait…",
+    "正在分析文件": "Analyzing file",
+    "正在分析": "Analyzing",
+    "检测分隔符、表头与数值列…": (
+        "Detecting delimiter, header and numeric columns…"
+    ),
+    "检测列与预览…": "Detecting columns and preview…",
+    "重新探测列与行数…": "Re-probing columns and rows…",
+    "重新探测…": "Re-probing…",
+    "恢复数据源、区间与视图…": "Restoring sources, intervals and view…",
+    "正在恢复数据源、区间与视图…": (
+        "Restoring sources, intervals and view…"
+    ),
+    "正在读取工程文件…": "Reading project file…",
+    " 行": " rows",
+    " 列": " columns",
+    "以该字符开头的行会被跳过；留空表示不忽略任何行": (
+        "Lines starting with this character are skipped; leave empty to keep "
+        "every line"
+    ),
+    "奈奎斯特频率": "Nyquist frequency",
+    " 阶": "",
+    "无法分析": "Cannot analyze",
+    "无法导出": "Cannot export",
+    "无法统计": "Cannot summarize",
+    "保存工程失败": "Cannot save project",
+    "打开工程失败": "Cannot open project",
+    "无法分析文件": "Cannot analyze file",
+    "正在取消导入": "Cancelling import",
+    "正在处理区间": "Processing interval",
+    "正在导出图形": "Exporting figure",
+    "无法计算相关性": "Cannot compute correlation",
+    "无法读取工作表": "Cannot read worksheet",
+    "暂无可预览曲线": "No curves to preview",
+    "无法应用数据范围": "Cannot apply data range",
+    "无法应用注释前缀": "Cannot apply comment prefix",
+    "请先导入并显示至少一条曲线。": (
+        "Import and show at least one curve first."
+    ),
+    "导出仍在后台进行，请稍候再关闭窗口。": (
+        "An export is still running in the background; wait before closing."
+    ),
+    "工程仍在写入磁盘，请稍候再关闭窗口。": (
+        "The project is still being written to disk; wait before closing."
+    ),
+    "工程仍在恢复数据，请稍候再关闭窗口。": (
+        "The project is still loading data; wait before closing."
+    ),
+    "文件分析尚未结束，请稍候再关闭窗口。": (
+        "File analysis has not finished; wait before closing."
+    ),
+    "工作表读取尚未结束，请稍候再关闭窗口。": (
+        "Worksheet reading has not finished; wait before closing."
+    ),
+    "数据仍在线程中读取，请稍候再关闭窗口。": (
+        "Data is still being read in the background; wait before closing."
+    ),
+    "区间计算仍在后台进行，请稍候再关闭窗口。": (
+        "Interval processing is still running; wait before closing."
+    ),
+    "请先导入数据，并确保至少一条曲线处于可见状态。": (
+        "Import data and keep at least one curve visible."
+    ),
+    "请至少显示两条曲线后再计算 Pearson 相关系数。": (
+        "Show at least two curves before computing the Pearson correlation."
+    ),
+    "Matplotlib 渲染器加载失败": "Failed to load the Matplotlib renderer",
+    "共同 X 网格": "Common X grid",
+    "已写入：": "Written to:",
+    "已写入": "Written",
 }
 
 
@@ -985,6 +1077,14 @@ _EN: dict[str, str] = {
 # produce a half-translated sentence.
 _EN_TEMPLATES: dict[str, str] = {
     "已创建区间 #": "Created interval #",
+    "前 # 行 · 列类型自动推断": (
+        "First # rows · column types inferred automatically"
+    ),
+    "# / 约 # 行": "# / ~# rows",
+    "已读取 # 行": "Read # rows",
+    "将创建 # 条曲线": "Will create # curves",
+    "奈奎斯特频率 #": "Nyquist frequency #",
+    "# × # px（按目标尺寸等比缩放显示）": "# × # px (scaled to fit)",
     "采样点 #": "Samples #",
     "曲线 #": "Curves #",
     "区间 #": "Interval #",
@@ -1072,6 +1172,7 @@ _NUMBER_UNITS: tuple[tuple[str, str], ...] = (
     ("个峰标记", "peak markers"),
     ("个绘制点", "plot points"),
     ("个点", "points"),
+    ("点", "points"),
     ("条曲线", "curves"),
     ("步操作", "operations"),
     ("个峰", "peaks"),
@@ -1088,6 +1189,31 @@ _UNIT_RE = re.compile(
     r"^([-+]?\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*(\S+)$"
 )
 _LABEL_RE = re.compile(r"^([^:：]{1,16})[:：]\s*(.*)$")
+_LINE_PREFIXES: tuple[tuple[str, str], ...] = (
+    ("选择绘图列 — ", "Select plot columns — "),
+    ("选择绘图列 - ", "Select plot columns - "),
+    ("正在分析 ", "Analyzing "),
+)
+_PLURALS = {
+    "curves": "curve",
+    "peaks": "peak",
+    "points": "point",
+    "samples": "sample",
+    "rows": "row",
+    "columns": "column",
+    "intervals": "interval",
+    "operations": "operation",
+    "items": "item",
+    "files": "file",
+    "warnings": "warning",
+    "worksheets": "worksheet",
+    "peak labels": "peak label",
+    "peak markers": "peak marker",
+    "frequency bins": "frequency bin",
+    "result arrays": "result array",
+    "visible curves": "visible curve",
+    "plot points": "plot point",
+}
 _qt_translator: QTranslator | None = None
 
 
@@ -1133,6 +1259,8 @@ def _translate_number_unit(text: str) -> str | None:
     number, unit = match.groups()
     for source, target in _NUMBER_UNITS:
         if unit == source:
+            if number in {"1", "1.0"} and target in _PLURALS:
+                target = _PLURALS[target]
             return f"{number} {target}"
     return None
 
@@ -1176,6 +1304,9 @@ def _translate_line(text: str) -> str:
         if translated is not None:
             separator = ": " if rest.strip() else ""
             return f"{translated}{separator}{translate_text(rest)}"
+    for source, target in _LINE_PREFIXES:
+        if text.startswith(source):
+            return target + translate_text(text[len(source):])
     if " · " in text:
         return " · ".join(translate_segment(part) for part in text.split(" · "))
     return text
@@ -1250,12 +1381,19 @@ def _source_list(obj: QObject, kind: str, current: list[str]) -> list[str]:
 
 
 def _translate_value(obj: QObject, kind: str, value: str, setter) -> None:
-    if not value:
-        return
     key = _property_key(kind)
     out_key = f"{key}_out"
     cached = obj.property(key)
     cached_out = obj.property(out_key)
+    if not value:
+        # An empty translation (for example a hidden spin-box suffix) still
+        # needs to be restored when switching back to Chinese.
+        if cached and cached_out == value:
+            restored = translate_text(str(cached))
+            if restored:
+                setter(restored)
+                obj.setProperty(out_key, restored)
+        return
     if cached and cached_out is not None and value == str(cached_out):
         source = str(cached)
     elif has_cjk(value):
@@ -1412,6 +1550,15 @@ class LanguageEventFilter(QObject):
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         if event.type() == QEvent.Type.Show and isinstance(obj, QWidget):
             apply_language(obj)
+            if isinstance(obj, QMessageBox):
+                # QMessageBox lays buttons out on a shared grid; long English
+                # captions can be clipped at 125–200% display scaling.  Give
+                # each button at least its own polished size hint.
+                for button in obj.buttons():
+                    button.ensurePolished()
+                    hint = button.sizeHint().width()
+                    if hint + 8 > button.minimumWidth():
+                        button.setMinimumWidth(hint + 8)
         return False
 
 

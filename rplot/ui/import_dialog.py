@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..app.i18n import tr
+from ..app.i18n import tr, trf
 from ..app.theme import ACCENT, TEXT_DIM, TEXT_SECONDARY
 from ..data.model import SourceInfo
 from .icons import icon_pixmap, make_icon
@@ -298,20 +298,22 @@ class ColumnSelectionDialog(QDialog):
         labels = self._chip_labels
         if not labels:
             return
-        labels["format"].setText(self.info.format_label)
-        labels["rows"].setText(self.info.rows_label)
-        labels["cols"].setText(f"{self.info.n_cols} 列")
+        labels["format"].setText(trf(self.info.format_label))
+        labels["rows"].setText(trf(self.info.rows_label))
+        labels["cols"].setText(trf(f"{self.info.n_cols} 列"))
         labels["header"].setText(
-            f"表头{'已识别' if self.info.has_header else '未识别'}"
+            trf(f"表头{'已识别' if self.info.has_header else '未识别'}")
         )
-        labels["cache"].setText("已有 Parquet 缓存")
+        labels["cache"].setText(tr("已有 Parquet 缓存"))
         labels["cache"].setVisible(self.info.cached)
         hint = getattr(self, "_hint", None)
         if hint is not None:
             hint.setText(
-                "所选列会写入 Parquet 缓存，重复导入同一组列可秒级加载"
+                tr(
+                    "所选列会写入 Parquet 缓存，重复导入同一组列可秒级加载"
+                )
                 if not self.info.cached
-                else "检测到已有缓存；选择相同列时将直接读取缓存"
+                else tr("检测到已有缓存；选择相同列时将直接读取缓存")
             )
 
     def restore_sheet_selection(self) -> None:
@@ -632,15 +634,15 @@ class ColumnSelectionDialog(QDialog):
         selected_x = self._x_combo.currentText()
         if self.info.n_rows == 0:
             self._summary.setText(
-                "当前文件/工作表只有表头，没有数据行，无法绘图。"
+                tr("当前文件/工作表只有表头，没有数据行，无法绘图。")
             )
             self._import_button.setEnabled(False)
             return
         if not checked:
             self._summary.setText(
-                f"X = {selected_x} · 请至少勾选一个 Y 列"
+                trf(f"X = {selected_x} · 请至少勾选一个 Y 列")
                 if selected_x
-                else "请选择 X 列与至少一个 Y 列"
+                else tr("请选择 X 列与至少一个 Y 列")
             )
             self._import_button.setEnabled(False)
             return
@@ -656,8 +658,10 @@ class ColumnSelectionDialog(QDialog):
             else ""
         )
         self._summary.setText(
-            f"将创建 {len(checked)} 条曲线 · X = {selected_x} · "
-            f"Y = {', '.join(checked)}{suffix}"
+            trf(
+                f"将创建 {len(checked)} 条曲线 · X = {selected_x} · "
+                f"Y = {', '.join(checked)}{suffix}"
+            )
         )
         self._import_button.setEnabled(bool(selected_x))
 
@@ -733,7 +737,7 @@ class ImportProgressDialog(QDialog):
         self._bar.setMinimumHeight(16)
         root.addWidget(self._bar)
 
-        self._detail = QLabel(self._stage)
+        self._detail = QLabel(tr(self._stage))
         self._detail.setObjectName("ProgressDetail")
         root.addWidget(self._detail)
 
@@ -791,7 +795,7 @@ class ImportProgressDialog(QDialog):
         if self._cancel_requested:
             return
         elapsed = time.perf_counter() - self._started
-        self._detail.setText(f"{self._stage} · {elapsed:.1f} s")
+        self._detail.setText(trf(f"{self._stage} · {elapsed:.1f} s"))
 
     # ------------------------------------------------------------------ close
     def _request_cancel(self) -> None:
@@ -800,7 +804,7 @@ class ImportProgressDialog(QDialog):
         self._cancel_requested = True
         self._timer.stop()
         self._cancel_button.setEnabled(False)
-        self._detail.setText("正在取消，请稍候…")
+        self._detail.setText(tr("正在取消，请稍候…"))
         self.cancelRequested.emit()
 
     def finish(self) -> None:

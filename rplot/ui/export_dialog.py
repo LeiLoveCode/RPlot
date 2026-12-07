@@ -362,9 +362,9 @@ class ExportDialog(QDialog):
         start = current or str(Path.home() / f"rplot-figure.{fmt}")
         path, _selected = QFileDialog.getSaveFileName(
             self,
-            "导出图形",
+            tr("导出图形"),
             start,
-            FORMAT_FILTERS.get(fmt, "所有文件 (*.*)"),
+            tr(FORMAT_FILTERS.get(fmt, "所有文件 (*.*)")),
         )
         if path:
             self._path_edit.setText(str(normalize_path(path, fmt)))

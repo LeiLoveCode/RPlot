@@ -6,7 +6,7 @@
 
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 ![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey.svg)
-![Version 0.7.1](https://img.shields.io/badge/Version-0.7.1-green.svg)
+![Version 0.7.2](https://img.shields.io/badge/Version-0.7.2-green.svg)
 
 RPlot is a desktop application for importing experimental data, inspecting and
 cleaning signals, running whole-curve or interval-based processing, and
@@ -22,6 +22,13 @@ data**. Everything else — publication presets, analysis tools, annotations and
 figure.
 
 [中文说明](#中文说明) · [Download](https://github.com/LeiLoveCode/RPlot/releases/latest)
+
+## What's New in 0.7.2
+
+- **Unsaved-changes prompt rebuilt** — the close prompt now uses a
+  content-sized dialog, so the full "Discard changes" caption stays visible
+  at 100–200% display scaling. Message-box buttons across the application
+  also reserve room for their own captions.
 
 ## What's New in 0.7.1
 
@@ -222,7 +229,7 @@ stored as a derived curve and can be exported on its own.
 ## Download and Run
 
 1. Open the [latest release](https://github.com/LeiLoveCode/RPlot/releases/latest).
-2. Download `RPlot-0.7.1-windows-x64.zip` and verify it with the published
+2. Download `RPlot-0.7.2-windows-x64.zip` and verify it with the published
    `SHA256` value if desired.
 3. Extract the archive and run `RPlot.exe`. No Python installation is required.
 4. Windows SmartScreen may warn about unsigned executables; after verifying the
@@ -276,7 +283,7 @@ dynamic linking under LGPLv3 and is not modified.
 
 [![许可证：GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 ![平台：Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey.svg)
-![版本 0.7.1](https://img.shields.io/badge/Version-0.7.1-green.svg)
+![版本 0.7.2](https://img.shields.io/badge/Version-0.7.2-green.svg)
 
 RPlot 用于导入实验数据、检查与清理信号、按整条曲线或区间处理数据，并导出
 可直接投稿的图形。界面支持 **英文（默认）** 与 **中文**，提供浅色/深色主题，
@@ -287,6 +294,12 @@ RPlot 同时重点解决通用绘图工具处理不好的两个问题：**打开
 图形标注与 600 DPI 导出都围绕这条工作流设计，直到产出可直接投稿的图形。
 
 [English](#rplot) · [下载最新版本](https://github.com/LeiLoveCode/RPlot/releases/latest)
+
+## 0.7.2 更新内容
+
+- **未保存提示重做**：关闭提示改为按内容自适应的对话框，100–200% 缩放下
+  “Discard changes / 放弃更改”按钮文字完整显示；应用中所有消息框按钮同步
+  留足文字宽度。
 
 ## 0.7.1 更新内容
 
@@ -457,7 +470,7 @@ Lorentzian 峰拟合（峰中心、FWHM、面积）。所有分析结果都会�
 ## 下载与运行
 
 1. 打开 [最新发布页](https://github.com/LeiLoveCode/RPlot/releases/latest)。
-2. 下载 `RPlot-0.7.1-windows-x64.zip`，如有需要可用发布页提供的 `SHA256`
+2. 下载 `RPlot-0.7.2-windows-x64.zip`，如有需要可用发布页提供的 `SHA256`
    校验文件完整性。
 3. 解压后运行 `RPlot.exe`，无需安装 Python。
 4. 未签名程序可能触发 Windows SmartScreen 提示；校验哈希后可选择

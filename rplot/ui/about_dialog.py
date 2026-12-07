@@ -53,17 +53,23 @@ class AboutDialog(QDialog):
         logo.setPixmap(logo_pixmap(72))
         layout.addWidget(logo)
 
-        browser = QTextBrowser()
-        browser.setObjectName("AboutBrowser")
-        browser.setOpenExternalLinks(True)
-        browser.setHtml(self._html())
-        layout.addWidget(browser, 1)
+        self._browser = QTextBrowser()
+        self._browser.setObjectName("AboutBrowser")
+        self._browser.setOpenExternalLinks(True)
+        self._browser.setHtml(self._html())
+        layout.addWidget(self._browser, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close_button = buttons.button(QDialogButtonBox.StandardButton.Close)
         close_button.setText(tr("关闭"))
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def showEvent(self, event) -> None:
+        """Rebuild the HTML so it always follows the active language."""
+        self.setWindowTitle(tr("关于 RPlot"))
+        self._browser.setHtml(self._html())
+        super().showEvent(event)
 
     def _html(self) -> str:
         zh = current_language() == "zh"
@@ -93,6 +99,12 @@ class AboutDialog(QDialog):
             if zh
             else "All third-party names and trademarks belong to their owners."
         )
+        columns = (
+            ("组件", "版本", "许可证", "项目")
+            if zh
+            else ("Component", "Version", "License", "Project")
+        )
+        notices_title = "许可证声明" if zh else "License notices"
         rows = "".join(
             f"<tr><td>{name}</td><td>{version}</td>"
             f"<td>{license_name}</td>"
@@ -106,11 +118,12 @@ class AboutDialog(QDialog):
           <h3>{components_title}</h3>
           <table cellpadding="5" cellspacing="0" border="0" width="100%">
             <thead><tr style="text-align:left;">
-              <th>Component</th><th>Version</th><th>License</th><th>Project</th>
+              <th>{columns[0]}</th><th>{columns[1]}</th>
+              <th>{columns[2]}</th><th>{columns[3]}</th>
             </tr></thead>
             <tbody>{rows}</tbody>
           </table>
-          <h3>License notices</h3>
+          <h3>{notices_title}</h3>
           <p>{own_license}</p>
           <p>{qt_notice}</p>
           <p>{trademark}</p>

@@ -1,6 +1,6 @@
 # Third-Party Notices / 第三方组件声明
 
-RPlot 0.7.1
+RPlot 0.7.2
 
 ## RPlot License / RPlot 许可证
 
