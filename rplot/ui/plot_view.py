@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..app.i18n import trf
 from ..app.theme import (
     ACCENT,
     BG_DEEP,
@@ -413,7 +414,7 @@ class PlotView(QWidget):
                 self._item_views[curve.id] = view
                 self._lods[curve.id] = CurveLod(curve.x, curve.y)
                 self._positive_min.pop(curve.id, None)
-                self._legend.addItem(item, curve.name)
+                self._legend.addItem(item, trf(curve.name))
             else:
                 if self._item_views.get(curve.id) is not view:
                     self._remove_aux_items(curve.id)
@@ -423,13 +424,13 @@ class PlotView(QWidget):
                     self._legend.removeItem(item)
                     self._add_to_view(view, item)
                     self._item_views[curve.id] = view
-                    self._legend.addItem(item, curve.name)
+                    self._legend.addItem(item, trf(curve.name))
                 lod = self._lods.get(curve.id)
                 if lod is None or lod.x is not curve.x or lod.y is not curve.y:
                     self._lods[curve.id] = CurveLod(curve.x, curve.y)
                     self._positive_min.pop(curve.id, None)
                     self._legend.removeItem(item)
-                    self._legend.addItem(item, curve.name)
+                    self._legend.addItem(item, trf(curve.name))
             self._curves[curve.id] = curve
             self._rebuild_aux_items(curve)
             self.apply_curve_style(curve)
@@ -452,7 +453,7 @@ class PlotView(QWidget):
         for curve_id, item in self._items.items():
             curve = self._curves.get(curve_id)
             if curve is not None and curve.visible:
-                self._legend.addItem(item, curve.name)
+                self._legend.addItem(item, trf(curve.name))
 
     def _remove_curve(self, curve_id: str) -> None:
         self._clear_interval_items(curve_id)

@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..app.i18n import tr
 from ..app.theme import ACCENT, TEXT_DIM, TEXT_SECONDARY
 from ..data.model import SourceInfo
 from .icons import icon_pixmap, make_icon
@@ -52,7 +53,7 @@ class ColumnSelectionDialog(QDialog):
         self._chip_labels: dict[str, QLabel] = {}
 
         self.setObjectName("ColumnDialog")
-        self.setWindowTitle(f"选择绘图列 — {info.name}")
+        self.setWindowTitle(f"{tr('选择绘图列')} — {info.name}")
         self.setModal(True)
         self.resize(1040, 700)
         self.setMinimumSize(880, 600)

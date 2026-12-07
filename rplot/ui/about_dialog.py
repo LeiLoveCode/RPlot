@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
+    QLabel,
     QTextBrowser,
     QVBoxLayout,
     QWidget,
@@ -13,6 +14,7 @@ from PySide6.QtWidgets import (
 
 from .. import __version__
 from ..app.i18n import current_language, tr
+from .icons import logo_pixmap
 
 _COMPONENTS = (
     ("Python", "3.15", "PSF-2.0", "https://www.python.org/"),
@@ -43,7 +45,13 @@ class AboutDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 16, 18, 14)
-        layout.setSpacing(12)
+        layout.setSpacing(10)
+
+        logo = QLabel()
+        logo.setObjectName("AboutLogo")
+        logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        logo.setPixmap(logo_pixmap(72))
+        layout.addWidget(logo)
 
         browser = QTextBrowser()
         browser.setObjectName("AboutBrowser")

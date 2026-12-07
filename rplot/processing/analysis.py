@@ -7,6 +7,13 @@ shown directly in the UI.
 
 from __future__ import annotations
 
+
+def _zh() -> bool:
+    """Return True when the UI language is Chinese (lazy Qt import)."""
+    from ..app.i18n import current_language
+
+    return current_language() == "zh"
+
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -82,6 +89,19 @@ class Statistics:
 
     def as_text(self, name: str = "") -> str:
         title = f"{name}\n" if name else ""
+        if not _zh():
+            return (
+                f"{title}"
+                f"Samples: {self.n:,}\n"
+                f"X range: {self.x_min:.6g} – {self.x_max:.6g}\n"
+                f"Y range: {self.y_min:.6g} – {self.y_max:.6g}\n"
+                f"Mean: {self.mean:.6g}\n"
+                f"Median: {self.median:.6g}\n"
+                f"Standard deviation: {self.std:.6g}\n"
+                f"RMS: {self.rms:.6g}\n"
+                f"Integral ∫y dx: {self.integral:.6g}\n"
+                f"Area ∫|y| dx: {self.abs_area:.6g}"
+            )
         return (
             f"{title}"
             f"采样点: {self.n:,}\n"
@@ -318,8 +338,15 @@ def fit_peak(
         area = amplitude * np.pi * width
     label = "Gaussian" if kind == "gaussian" else "Lorentzian"
     summary = (
-        f"{label} · 中心 {mu:.6g} · FWHM {fwhm:.6g} · "
-        f"峰面积 {area:.6g} · R² {_r2(ys, fitted):.5f}"
+        (
+            f"{label} · 中心 {mu:.6g} · FWHM {fwhm:.6g} · "
+            f"峰面积 {area:.6g} · R² {_r2(ys, fitted):.5f}"
+            if _zh()
+            else (
+                f"{label} · center {mu:.6g} · FWHM {fwhm:.6g} · "
+                f"area {area:.6g} · R² {_r2(ys, fitted):.5f}"
+            )
+        )
     )
     return PeakFitResult(
         x=xs.copy(),

@@ -10,7 +10,13 @@ from __future__ import annotations
 
 import re
 
-from PySide6.QtCore import QEvent, QObject, QSignalBlocker
+from PySide6.QtCore import (
+    QEvent,
+    QLibraryInfo,
+    QObject,
+    QSignalBlocker,
+    QTranslator,
+)
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -59,6 +65,8 @@ _EN: dict[str, str] = {
     "退出 RPlot": "Exit RPlot",
     "撤销": "Undo",
     "重做": "Redo",
+    "撤销（Ctrl+Z）": "Undo (Ctrl+Z)",
+    "重做（Ctrl+Shift+Z）": "Redo (Ctrl+Shift+Z)",
     "删除区间": "Delete interval",
     "删除派生曲线": "Delete derived curve",
     "清除注释": "Clear annotations",
@@ -84,6 +92,7 @@ _EN: dict[str, str] = {
     "描述统计": "Descriptive statistics",
     "曲线相关性": "Curve correlation",
     "峰拟合": "Peak fit",
+    "峰拟合（Gaussian / Lorentzian）": "Peak fit (Gaussian / Lorentzian)",
     "关于 RPlot": "About RPlot",
     "导入科学数据": "Import scientific data",
     "选择导出文件路径…": "Choose export path…",
@@ -818,12 +827,268 @@ _EN: dict[str, str] = {
     "正在 ": "Processing ",
     " · ": " · ",
     "，": ", ",
-    "。": ". ",
+    "。": ".",
     "（": " (",
     "）": ") ",
     "：": ": ",
     "、": ", ",
+    "「": "\"",
+    "」": "\"",
+
+    # mode tooltips / windows
+    "模式（拖拽 / 框选 / 光标读数 / 创建区间）": (
+        " mode (drag / box select / cursor readout / create interval)"
+    ),
+    "未命名工程": "Untitled project",
+    "未保存的更改": "Unsaved changes",
+    "有尚未保存的更改": "has unsaved changes",
+    "保存后再继续，或放弃这些更改。": (
+        "Save your work before continuing, or discard the changes."
+    ),
+    "保存": "Save",
+    "放弃更改": "Discard changes",
+
+    # panels / tabs / labels
+    "样式": "Style",
+    "分析": "Analysis",
+    "拟合": "Fitting",
+    "变换与统计": "Transform & statistics",
+    "X 范围": "X range",
+    "Y 范围": "Y range",
+    "X 刻度": "X scale",
+    "Y 刻度": "Y scale",
+    "文本": "Text",
+    "箭头": "Arrow",
+    "椭圆": "Ellipse",
+    "矩形": "Rectangle",
+    "水平参考线": "Horizontal reference line",
+    "垂直参考线": "Vertical reference line",
+    "注释目标": "Annotation target",
+    "注释对象": "Annotation target",
+    "编辑峰标注文字": "Edit peak label text",
+    "移除所选数据源": "Remove selected sources",
+    "运行时版本": "runtime version",
+    "默认参数": "Default parameters",
+    "总积分": "Total integral",
+    "个频点": "frequency bins",
+    "最高峰": "highest peak",
+    "采样点": "Samples",
+    "内存 MB": "Memory MB",
+
+    # analysis / processing hints
+    "分析作用于当前选中曲线的整条数据，结果生成独立的派生曲线或统计报告。": (
+        "Analysis runs on the whole selected curve and produces derived curves "
+        "or a statistics report."
+    ),
+    "未选择区间时作用于整条曲线并生成派生曲线": (
+        "Applies to the whole curve and creates derived curves when no interval "
+        "is selected"
+    ),
+
+    # tree tooltips
+    "显示状态：": "Visibility: ",
+    "（勾选切换）": " (toggle with the checkbox)",
+    "绘制：": "Plot: ",
+    "类型: 派生曲线（原始数据未被修改）": (
+        "Type: derived curve (raw data unchanged)"
+    ),
+    "操作: ": "Operation: ",
+    "参数: ": "Parameters: ",
+    "工作表: ": "Worksheet: ",
+    "来源: ": "Source: ",
+    " 个采样点": " samples",
+    "可见": "Visible",
+    "隐藏": "Hidden",
+    "待解析": "pending",
+    "切换界面语言为": "Switch UI language to ",
+    "选择绘图列": "Select plot columns",
+    "PySide6 / Qt 运行时版本": "PySide6 / Qt runtime version",
+    "统计": "Statistics",
+    "PLOT CANVAS · 交互视图": "PLOT CANVAS · interactive view",
+
+    # empty state
+    "数据已就绪": "Data ready",
+    "支持 CSV · TSV · Excel · 百万级采样点": (
+        "CSV · TSV · Excel · millions of samples"
+    ),
+    "拖入数据文件，开始绘制": "Drop a data file to start plotting",
+    "也可以将文件直接拖入窗口 · 滚轮缩放 · 拖拽平移": (
+        "You can also drop files onto the window · wheel to zoom · drag to pan"
+    ),
+    "交互渲染已启用 · 曲线可在左侧查看": (
+        "Interactive rendering enabled · curves are listed on the left"
+    ),
+    "继续导入数据": "Import more data",
+    "导入数据文件": "Import data file",
+    "拖入或导入 CSV / Excel 文件": "Drop or import a CSV / Excel file",
+    "导入数据后在此创建曲线": "Imported curves appear here",
+    "整条曲线处理或分析后在此显示结果": (
+        "Whole-curve processing and analysis results appear here"
+    ),
+
+    # actions / tooltips that embed a translated label
+    "切换到浅色主题": "Switch to light theme",
+    "切换到深色主题": "Switch to dark theme",
+    "作用于当前曲线的整条数据": "applies to the whole current curve",
+    "平移模式（拖拽 / 框选 / 光标读数 / 创建区间）": (
+        "Pan mode (drag / box select / cursor readout / create interval)"
+    ),
+    "框选放大模式（拖拽 / 框选 / 光标读数 / 创建区间）": (
+        "Box zoom mode (drag / box select / cursor readout / create interval)"
+    ),
+    "十字光标模式（拖拽 / 框选 / 光标读数 / 创建区间）": (
+        "Crosshair mode (drag / box select / cursor readout / create interval)"
+    ),
+    "区间选择模式（拖拽 / 框选 / 光标读数 / 创建区间）": (
+        "Interval select mode (drag / box select / cursor readout / "
+        "create interval)"
+    ),
+    "区间统计模式（拖拽 / 框选 / 光标读数 / 创建区间）": (
+        "Interval statistics mode (drag / box select / cursor readout / "
+        "create interval)"
+    ),
+    "移动标注模式（拖拽 / 框选 / 光标读数 / 创建区间）": (
+        "Move annotations mode (drag / box select / cursor readout / "
+        "create interval)"
+    ),
+    "显示状态：可见（勾选切换）": "Visibility: visible (check to toggle)",
+    "显示状态：隐藏（勾选切换）": "Visibility: hidden (check to toggle)",
+    "类型: 派生曲线（原始数据未被修改）": (
+        "Type: derived curve (raw data unchanged)"
+    ),
+    "类型: 原始曲线": "Type: raw curve",
+    "名称:": "Name:",
+    "来源:": "Source:",
+    "操作:": "Operation:",
+    "参数:": "Parameters:",
+    "结果:": "Result:",
+    "时间:": "Time:",
+    "绘制:": "Plot:",
+    "显示状态:": "Visibility:",
+    "X 范围:": "X range:",
+    "Y 范围:": "Y range:",
+    "名称": "Name",
+    "来源": "Source",
+    "操作": "Operation",
+    "参数": "Parameters",
+    "结果": "Result",
+    "时间": "Time",
+    "绘制": "Plot",
+    "显示状态": "Visibility",
+    "类型": "Type",
+    "状态": "Status",
 }
+
+
+# Dynamic messages are matched by replacing every number with ``#``.  This
+# keeps the catalogue small and, unlike substring replacement, can never
+# produce a half-translated sentence.
+_EN_TEMPLATES: dict[str, str] = {
+    "已创建区间 #": "Created interval #",
+    "采样点 #": "Samples #",
+    "曲线 #": "Curves #",
+    "区间 #": "Interval #",
+    "区间 X #–#": "Interval X #–#",
+    "区间统计 · X #–#": "Interval statistics · X #–#",
+    "区间统计完成 · X #–#": "Interval statistics complete · X #–#",
+    "已添加 # 条峰标注 · 文字已错层排布 · 可在「视图 → 编辑峰标注」修改": (
+        "Added # peak labels · labels are staggered · edit via "
+        "View → Edit peak labels"
+    ),
+    "检测到 # 个峰 · 可修改每条峰旁的标注文字": (
+        "Detected # peaks · edit the label next to each peak"
+    ),
+    "已更新 # 条峰标注文字": "Updated # peak labels",
+    "已清空全部区间操作记录 · # 条曲线 · 派生曲线保留": (
+        "Cleared every interval record · # curves · derived curves kept"
+    ),
+    "# 阶拟合至少需要 # 个点": "An order-# fit needs at least # points",
+    "# 阶滤波至少需要 # 个点": "An order-# filter needs at least # points",
+    "采样点过少（# 点），至少需要 # 个": (
+        "Too few samples (#) · at least # required"
+    ),
+    "区间采样点过少（# 点），至少需要 # 个": (
+        "Too few interval samples (#) · at least # required"
+    ),
+    "当前区间只有 # 个点": "The current interval has only # samples",
+    "区间内只有 # 个采样点，至少需要 # 个": (
+        "The interval has only # samples · at least # required"
+    ),
+    "窗口长度 (#) 不能超过区间采样点数 (#)": (
+        "Window length (#) cannot exceed the interval sample count (#)"
+    ),
+    "FIR 抽头数自动取 2×阶数+1 = #": "FIR taps are 2 × order + 1 = #",
+    "已创建 # 个峰标注": "Created # peak labels",
+    "共 # 条曲线 · 其中 # 条可见": "# curves · # visible",
+    "# 条曲线 · # 区间": "# curves · # intervals",
+    "第 # 行 / 第 # 列": "row # / column #",
+    "数据范围已更新 · 第 # 行 / 第 # 列": (
+        "Data range updated · row # / column #"
+    ),
+    "正在应用数据范围 · 第 # 行 / 第 # 列": (
+        "Applying data range · row # / column #"
+    ),
+    "已切换到工作表 · #": "Switched worksheet · #",
+    "已移除数据源及其曲线： #": "Removed source and its curves: #",
+    "已移除数据源及其曲线 · #": "Removed source and its curves · #",
+    "已取消列选择 · #": "Column selection cancelled · #",
+    "已定位到区间操作 · #": "Located interval operation · #",
+    "已定位到整曲线操作 · #": "Located whole-curve operation · #",
+    "已添加注释 · #": "Added annotation · #",
+    "已选择区间 · # · X #–# · # 步操作": (
+        "Interval selected · # · X #–# · # operations"
+    ),
+    "已选择曲线 · # · # 点": "Curve selected · # · # points",
+    "正在 # · # · 后台计算中，窗口仍可交互…": (
+        "Running # · # · computing in background, the window stays responsive…"
+    ),
+    "正在保存工程 · # · # 条曲线 · # 个结果数组…": (
+        "Saving project · # · # curves · # result arrays…"
+    ),
+    "工程已保存 · # · # 曲线 · # 区间 · # KB · # s": (
+        "Project saved · # · # curves · # intervals · # KB · # s"
+    ),
+    "工程已打开 · # · # 条曲线 · # 区间": "Project opened · # · # curves · # intervals",
+    "导入完成 · # 行 × # 列 · # 条曲线 · # s": (
+        "Import complete · # rows × # columns · # curves · # s"
+    ),
+    "已取消导入 · #": "Import cancelled · #",
+    "正在打开工程 · #": "Opening project · #",
+    "正在读取工作表 · #": "Reading worksheet · #",
+    "正在应用注释前缀 · #": "Applying comment prefix · #",
+    "注释前缀已更新 · #": "Comment prefix updated · #",
+    "数据格式损坏，已跳过 # 条记录": "Corrupt data · skipped # records",
+    "跳过 # 条无法识别的曲线记录": "Skipped # unrecognised curve records",
+}
+
+# Unit suffixes used by dynamic segments such as ``3 区间`` or ``2 条曲线``.
+_NUMBER_UNITS: tuple[tuple[str, str], ...] = (
+    ("个采样点", "samples"),
+    ("个结果数组", "result arrays"),
+    ("个频点", "frequency bins"),
+    ("条可见曲线", "visible curves"),
+    ("条峰标注", "peak labels"),
+    ("个工作表", "worksheets"),
+    ("个峰标记", "peak markers"),
+    ("个绘制点", "plot points"),
+    ("个点", "points"),
+    ("条曲线", "curves"),
+    ("步操作", "operations"),
+    ("个峰", "peaks"),
+    ("个文件", "files"),
+    ("个警告", "warnings"),
+    ("区间", "intervals"),
+    ("行", "rows"),
+    ("列", "columns"),
+    ("条", "items"),
+)
+
+_NUMBER_RE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?")
+_UNIT_RE = re.compile(
+    r"^([-+]?\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*(\S+)$"
+)
+_LABEL_RE = re.compile(r"^([^:：]{1,16})[:：]\s*(.*)$")
+_qt_translator: QTranslator | None = None
 
 
 def current_language() -> str:
@@ -839,20 +1104,93 @@ def has_cjk(text: str) -> bool:
     return bool(text and _CJK.search(text))
 
 
-def translate_text(text: str) -> str:
-    """Translate one string, falling back to phrase-level replacement."""
+def _translate_template(text: str) -> str | None:
+    """Translate a sentence whose only variables are numbers."""
+    tokens: list[str] = []
+
+    def capture(match: re.Match) -> str:
+        tokens.append(match.group(0))
+        return "#"
+
+    skeleton = _NUMBER_RE.sub(capture, text)
+    template = _EN_TEMPLATES.get(skeleton)
+    if template is None:
+        return None
+    parts = template.split("#")
+    if len(parts) - 1 != len(tokens):
+        return None
+    result = parts[0]
+    for token, tail in zip(tokens, parts[1:]):
+        result += token + tail
+    return result
+
+
+def _translate_number_unit(text: str) -> str | None:
+    """Translate a segment like ``2 条曲线`` into ``2 curves``."""
+    match = _UNIT_RE.match(text)
+    if match is None:
+        return None
+    number, unit = match.groups()
+    for source, target in _NUMBER_UNITS:
+        if unit == source:
+            return f"{number} {target}"
+    return None
+
+
+def translate_segment(text: str) -> str:
+    """Translate one `` · ``-separated segment without partial rewrites."""
     if not text or _current == "zh" or not has_cjk(text):
         return text
     exact = _EN.get(text)
     if exact is not None:
         return exact
-    result = text
-    for source, target in sorted(
-        _EN.items(), key=lambda item: len(item[0]), reverse=True
-    ):
-        if source and source in result:
-            result = result.replace(source, target)
-    return result
+    templated = _translate_template(text)
+    if templated is not None:
+        return templated
+    unit = _translate_number_unit(text)
+    if unit is not None:
+        return unit
+    if text.endswith("完成"):
+        label = text[:-2].strip()
+        translated = _EN.get(label)
+        if translated is not None:
+            return f"{translated} complete"
+    return text
+
+
+def _translate_line(text: str) -> str:
+    """Translate one line, including ``Label: value`` tooltip lines."""
+    exact = _EN.get(text)
+    if exact is not None:
+        return exact
+    templated = _translate_template(text)
+    if templated is not None:
+        return templated
+    unit = _translate_number_unit(text)
+    if unit is not None:
+        return unit
+    match = _LABEL_RE.match(text)
+    if match is not None:
+        label, rest = match.groups()
+        translated = _EN.get(label.strip())
+        if translated is not None:
+            separator = ": " if rest.strip() else ""
+            return f"{translated}{separator}{translate_text(rest)}"
+    if " · " in text:
+        return " · ".join(translate_segment(part) for part in text.split(" · "))
+    return text
+
+
+def translate_text(text: str) -> str:
+    """Translate a whole string using exact, template and line matching."""
+    if not text or _current == "zh" or not has_cjk(text):
+        return text
+    exact = _EN.get(text)
+    if exact is not None:
+        return exact
+    if "\n" in text:
+        return "\n".join(_translate_line(line) for line in text.split("\n"))
+    return _translate_line(text)
 
 
 def tr(text: str) -> str:
@@ -864,36 +1202,80 @@ def trf(text: str) -> str:
     return translate_text(text)
 
 
+def install_qt_translator(app) -> None:
+    """Load Qt's own Chinese catalogue so standard buttons are localised."""
+    global _qt_translator
+    if _qt_translator is not None:
+        app.removeTranslator(_qt_translator)
+        _qt_translator = None
+    if _current != "zh":
+        return
+    translator = QTranslator(app)
+    directory = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    if translator.load("qtbase_zh_CN", directory):
+        app.installTranslator(translator)
+        _qt_translator = translator
+
+
 def _property_key(kind: str) -> str:
     return f"_rplot_zh_{kind}"
+
+
+def _source_list(obj: QObject, kind: str, current: list[str]) -> list[str]:
+    """Return the cached Chinese source strings for an indexed widget.
+
+    Both the source and the last translated output are cached.  A list that
+    equals the previous output is not mistaken for a new source, and a list
+    containing Chinese is always treated as a fresh source.  This keeps
+    language switching reversible without ever caching a half-translated
+    list.
+    """
+    key = _property_key(kind)
+    out_key = f"{key}_out"
+    cached = obj.property(key)
+    cached_out = obj.property(out_key)
+    current_list = [str(item) for item in current]
+    if isinstance(cached, (list, tuple)) and cached:
+        source = [str(item) for item in cached]
+        if isinstance(cached_out, (list, tuple)) and current_list == [
+            str(item) for item in cached_out
+        ]:
+            return source
+        if any(has_cjk(item) for item in current_list):
+            obj.setProperty(key, current_list)
+            return current_list
+        return source
+    obj.setProperty(key, current_list)
+    return current_list
 
 
 def _translate_value(obj: QObject, kind: str, value: str, setter) -> None:
     if not value:
         return
     key = _property_key(kind)
+    out_key = f"{key}_out"
     cached = obj.property(key)
-    source = str(cached) if cached else value
-    if has_cjk(value):
+    cached_out = obj.property(out_key)
+    if cached and cached_out is not None and value == str(cached_out):
+        source = str(cached)
+    elif has_cjk(value):
         obj.setProperty(key, value)
         source = value
+    elif cached:
+        source = str(cached)
+    else:
+        return
     target = translate_text(source)
     if target != value:
         setter(target)
+    obj.setProperty(out_key, target)
 
 
 def _translate_combo(combo: QComboBox) -> None:
     items = [combo.itemText(index) for index in range(combo.count())]
     if not items:
         return
-    cached = combo.property("_rplot_zh_items")
-    if any(has_cjk(item) for item in items):
-        combo.setProperty("_rplot_zh_items", items)
-        source = items
-    elif isinstance(cached, (list, tuple)) and cached:
-        source = [str(item) for item in cached]
-    else:
-        return
+    source = _source_list(combo, "items", items)
     for index, value in enumerate(source):
         target = translate_text(value)
         if index < combo.count() and combo.itemText(index) != target:
@@ -908,14 +1290,7 @@ def _translate_tabs(tabs: QTabWidget) -> None:
     items = [tabs.tabText(index) for index in range(tabs.count())]
     if not items:
         return
-    cached = tabs.property("_rplot_zh_tabs")
-    if any(has_cjk(item) for item in items):
-        tabs.setProperty("_rplot_zh_tabs", items)
-        source = items
-    elif isinstance(cached, (list, tuple)) and cached:
-        source = [str(item) for item in cached]
-    else:
-        return
+    source = _source_list(tabs, "tabs", items)
     for index, value in enumerate(source):
         if index < tabs.count():
             target = translate_text(value)
@@ -940,26 +1315,12 @@ def _translate_table(table: QTableWidget) -> None:
         else ""
         for index in range(table.rowCount())
     ]
-    cached_h = table.property("_rplot_zh_headers")
-    cached_v = table.property("_rplot_zh_vheaders")
-    if any(has_cjk(item) for item in horizontal):
-        table.setProperty("_rplot_zh_headers", horizontal)
-        source_h = horizontal
-    elif isinstance(cached_h, (list, tuple)) and cached_h:
-        source_h = [str(item) for item in cached_h]
-    else:
-        source_h = []
+    source_h = _source_list(table, "headers", horizontal)
+    source_v = _source_list(table, "vheaders", vertical)
     for index, value in enumerate(source_h):
         item = table.horizontalHeaderItem(index)
         if item is not None:
             item.setText(translate_text(value))
-    if any(has_cjk(item) for item in vertical):
-        table.setProperty("_rplot_zh_vheaders", vertical)
-        source_v = vertical
-    elif isinstance(cached_v, (list, tuple)) and cached_v:
-        source_v = [str(item) for item in cached_v]
-    else:
-        source_v = []
     for index, value in enumerate(source_v):
         item = table.verticalHeaderItem(index)
         if item is not None:
@@ -1005,14 +1366,7 @@ def _translate_widget(obj: QWidget) -> None:
         header = obj.headerItem()
         if header is not None and header.columnCount():
             texts = [header.text(index) for index in range(header.columnCount())]
-            cached = obj.property("_rplot_zh_tree_headers")
-            if any(has_cjk(text) for text in texts):
-                obj.setProperty("_rplot_zh_tree_headers", texts)
-                source = texts
-            elif isinstance(cached, (list, tuple)) and cached:
-                source = [str(text) for text in cached]
-            else:
-                source = []
+            source = _source_list(obj, "tree_headers", texts)
             for index, value in enumerate(source):
                 header.setText(index, translate_text(value))
     if isinstance(obj, QGroupBox):

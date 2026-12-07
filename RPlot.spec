@@ -28,6 +28,7 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name='RPlot',
+    icon='rplot/resources/icons/app.ico',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

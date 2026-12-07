@@ -67,7 +67,14 @@ from ..ui.panels import DataPanel, HistoryPanel, InspectorPanel
 from ..ui.peak_annotation_dialog import PeakAnnotationDialog
 from ..ui.processing_dialog import ProcessingDialog
 from .theme import ACCENT, apply_theme, plot_colors
-from .i18n import apply_language, current_language, set_language, tr, trf
+from .i18n import (
+    apply_language,
+    current_language,
+    install_qt_translator,
+    set_language,
+    tr,
+    trf,
+)
 from .workers import (
     ExportWorker,
     ImportWorker,
@@ -403,7 +410,7 @@ class MainWindow(QMainWindow):
                 text,
                 "help-circle",
                 checkable=True,
-                tooltip=f"Switch UI language to {text}",
+                tooltip=f"切换界面语言为{text}",
                 handler=partial(self._on_language_selected, language),
             )
             self._language_group.addAction(action)
@@ -559,7 +566,25 @@ class MainWindow(QMainWindow):
     def _apply_language_ui(self, language: str, *, persist: bool) -> None:
         language = "zh" if str(language).lower().startswith("zh") else "en"
         set_language(language)
+        app = QApplication.instance()
+        if app is not None:
+            install_qt_translator(app)
         apply_language(self)
+        if language == "en":
+            language_texts = {
+                "language_en": ("English", "Switch UI language to English"),
+                "language_zh": ("Chinese", "Switch UI language to Chinese"),
+            }
+        else:
+            language_texts = {
+                "language_en": ("英文", "切换界面语言为英文"),
+                "language_zh": ("中文", "切换界面语言为中文"),
+            }
+        for key, (text, tooltip) in language_texts.items():
+            action = self._actions[key]
+            action.setText(text)
+            action.setToolTip(tooltip)
+            action.setStatusTip(tooltip)
         self._actions["language_en"].setChecked(language == "en")
         self._actions["language_zh"].setChecked(language == "zh")
         self._retranslate_dynamic()
@@ -2110,46 +2135,92 @@ class MainWindow(QMainWindow):
             scale = float(np.max(np.abs(before[finite]))) or 1.0
             text = f"{base} · RMS Δ {delta:.4g}"
             if delta <= max(1e-12, scale * 1e-6):
-                text += " · 差异极小"
+                text += (
+                    " · 差异极小"
+                    if current_language() == "zh"
+                    else " · difference is negligible"
+                )
             return text
         except (TypeError, ValueError):
             return base
 
     @staticmethod
     def _format_peak_params(params: dict) -> str:
+        zh = current_language() == "zh"
         parts: list[str] = []
         if params.get("height") is not None:
-            parts.append(f"高度≥{float(params['height']):.4g}")
+            parts.append(
+                f"高度≥{float(params['height']):.4g}"
+                if zh
+                else f"height ≥ {float(params['height']):.4g}"
+            )
         if params.get("prominence") is not None:
-            parts.append(f"突出度≥{float(params['prominence']):.4g}")
+            parts.append(
+                f"突出度≥{float(params['prominence']):.4g}"
+                if zh
+                else f"prominence ≥ {float(params['prominence']):.4g}"
+            )
         if params.get("distance") is not None:
-            parts.append(f"间距≥{int(params['distance'])}点")
+            parts.append(
+                f"间距≥{int(params['distance'])}点"
+                if zh
+                else f"distance ≥ {int(params['distance'])} pts"
+            )
         if params.get("width") is not None:
-            parts.append(f"峰宽≥{float(params['width']):.4g}点")
-        return " · ".join(parts) if parts else "无限制"
+            parts.append(
+                f"峰宽≥{float(params['width']):.4g}点"
+                if zh
+                else f"width ≥ {float(params['width']):.4g} pts"
+            )
+        if parts:
+            return " · ".join(parts)
+        return "无限制" if zh else "no constraints"
 
     @staticmethod
     def _format_filter_params(params: dict) -> str:
+        zh = current_language() == "zh"
         kind = str(params.get("kind", "butter"))
         label = operations.FILTER_LABELS.get(kind, kind)
         parts = [
             label,
-            f"截止 {float(params['cutoff']):.6g}",
-            f"{int(params['order'])} 阶",
+            f"截止 {float(params['cutoff']):.6g}"
+            if zh
+            else f"cutoff {float(params['cutoff']):.6g}",
+            f"{int(params['order'])} 阶"
+            if zh
+            else f"order {int(params['order'])}",
         ]
         if kind == "cheby1":
-            parts.append(f"波纹 {float(params['ripple']):.4g} dB")
+            parts.append(
+                f"波纹 {float(params['ripple']):.4g} dB"
+                if zh
+                else f"ripple {float(params['ripple']):.4g} dB"
+            )
         elif kind == "cheby2":
-            parts.append(f"衰减 {float(params['ripple']):.4g} dB")
+            parts.append(
+                f"衰减 {float(params['ripple']):.4g} dB"
+                if zh
+                else f"attenuation {float(params['ripple']):.4g} dB"
+            )
         return " · ".join(parts)
 
     @staticmethod
     def _format_smooth_params(params: dict) -> str:
+        zh = current_language() == "zh"
         if params.get("method") == "moving":
-            return f"移动平均 · 窗口 {int(params['window'])} 点"
+            return (
+                f"移动平均 · 窗口 {int(params['window'])} 点"
+                if zh
+                else f"Moving average · window {int(params['window'])} points"
+            )
+        if zh:
+            return (
+                f"Savitzky–Golay · 窗口 {int(params['window'])} 点 · "
+                f"{int(params['polyorder'])} 阶"
+            )
         return (
-            f"Savitzky–Golay · 窗口 {int(params['window'])} 点 · "
-            f"{int(params['polyorder'])} 阶"
+            f"Savitzky–Golay · window {int(params['window'])} points · "
+            f"order {int(params['polyorder'])}"
         )
 
     # --------------------------------------------------------------- analysis
@@ -2533,23 +2604,37 @@ class MainWindow(QMainWindow):
             self._refresh_title()
 
     def _ask_save_discard(self) -> str:
-        name = Path(self._project_path).name if self._project_path else "未命名工程"
-        box = QMessageBox(self)
-        box.setWindowTitle("未保存的更改")
-        box.setIcon(QMessageBox.Icon.Warning)
-        box.setText(f"「{name}」有尚未保存的更改。")
-        box.setInformativeText("保存后再继续，或放弃这些更改。")
-        save_button = box.addButton("保存", QMessageBox.ButtonRole.AcceptRole)
-        discard_button = box.addButton(
-            "放弃更改", QMessageBox.ButtonRole.DestructiveRole
+        name = (
+            Path(self._project_path).name
+            if self._project_path
+            else tr("未命名工程")
         )
-        box.addButton("取消", QMessageBox.ButtonRole.RejectRole)
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("未保存的更改"))
+        box.setIcon(QMessageBox.Icon.Warning)
+        if current_language() == "zh":
+            box.setText(f"「{name}」有尚未保存的更改。")
+        else:
+            box.setText(f"“{name}” has unsaved changes.")
+        box.setInformativeText(tr("保存后再继续，或放弃这些更改。"))
+        save_button = box.addButton(
+            tr("保存"), QMessageBox.ButtonRole.AcceptRole
+        )
+        discard_button = box.addButton(
+            tr("放弃更改"), QMessageBox.ButtonRole.DestructiveRole
+        )
+        box.addButton(tr("取消"), QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(save_button)
         box.exec()
         clicked = box.clickedButton()
-        if clicked is save_button:
+        if clicked is None:
+            return "cancel"
+        # PySide may hand back a different Python wrapper for the same C++
+        # button, so identity checks are unreliable.  Use the button role.
+        role = box.buttonRole(clicked)
+        if role == QMessageBox.ButtonRole.AcceptRole:
             return "save"
-        if clicked is discard_button:
+        if role == QMessageBox.ButtonRole.DestructiveRole:
             return "discard"
         return "cancel"
 

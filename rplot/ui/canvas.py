@@ -16,11 +16,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..app.i18n import apply_language, trf
+from ..app.i18n import apply_language, current_language, trf
 from ..app.theme import ACCENT, plot_colors
 from ..data.curve import Curve
 from ..data.model import SUPPORTED_SUFFIXES
-from .icons import icon_pixmap, make_icon
+from .icons import illustration_pixmap, make_icon
 from .plot_view import PlotView
 
 
@@ -38,20 +38,22 @@ class _EmptyView(QWidget):
     def _build_card(self) -> None:
         self._empty_card = QFrame(self)
         self._empty_card.setObjectName("EmptyStateCard")
-        self._empty_card.setFixedWidth(420)
+        self._empty_card.setFixedWidth(460)
 
         card = QVBoxLayout(self._empty_card)
-        card.setContentsMargins(28, 24, 28, 22)
+        card.setContentsMargins(28, 22, 28, 22)
         card.setSpacing(7)
         card.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
-        icon_label = QLabel()
-        icon_label.setObjectName("EmptyIcon")
-        icon_label.setFixedSize(56, 56)
-        icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        icon_label.setPixmap(icon_pixmap("chart-line", ACCENT, 32))
-        card.addWidget(icon_label, 0, Qt.AlignmentFlag.AlignHCenter)
-        card.addSpacing(4)
+        illustration = QLabel()
+        illustration.setObjectName("EmptyIllustration")
+        illustration.setFixedSize(320, 178)
+        illustration.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        illustration.setPixmap(
+            illustration_pixmap("empty-state", 320, 178)
+        )
+        card.addWidget(illustration, 0, Qt.AlignmentFlag.AlignHCenter)
+        card.addSpacing(2)
 
         title = QLabel("拖入数据文件，开始绘制")
         title.setObjectName("EmptyTitle")
@@ -103,9 +105,11 @@ class _EmptyView(QWidget):
             self.reset_summary()
             return
         self._empty_title.setText(trf("数据已就绪"))
-        self._empty_subtitle.setText(
-            trf(f"{points:,} 点 · {curves} 条曲线 · {memory_mb:.1f} MB")
-        )
+        if current_language() == "zh":
+            summary = f"{points:,} 点 · {curves} 条曲线 · {memory_mb:.1f} MB"
+        else:
+            summary = f"{points:,} points · {curves} curves · {memory_mb:.1f} MB"
+        self._empty_subtitle.setText(summary)
         self._empty_hint.setText(
             trf("交互渲染已启用 · 曲线可在左侧查看")
         )
@@ -234,7 +238,7 @@ class _EmptyView(QWidget):
         self._draw_chip(
             painter,
             QPointF(card_rect.left() + 16, card_rect.top() + 12),
-            "PLOT CANVAS · 交互视图",
+            trf("PLOT CANVAS · 交互视图"),
             colors["empty_hint"],
             (
                 QColor(255, 255, 255, 220)
@@ -246,7 +250,7 @@ class _EmptyView(QWidget):
         self._draw_chip(
             painter,
             QPointF(card_rect.right() - 16, card_rect.top() + 12),
-            self._backend_label,
+            trf(self._backend_label),
             ACCENT,
             QColor(88, 166, 255, 24),
             QColor(88, 166, 255, 90),

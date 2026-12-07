@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..app.i18n import tr, trf
+from ..app.i18n import current_language, tr, trf
 from ..app.theme import ACCENT, GREEN, TEXT_DIM, TEXT_MUTED
 from ..data.curve import Curve
 from ..data.model import ImportSummary
@@ -39,6 +39,8 @@ _ROLE_PATH = int(Qt.ItemDataRole.UserRole)
 _ROLE_KIND = _ROLE_PATH + 1
 _ROLE_CURVE_ID = _ROLE_PATH + 2
 _ROLE_VISIBLE = _ROLE_PATH + 3
+_ROLE_RAW_TOOLTIP = _ROLE_PATH + 4
+_ROLE_RAW_NAME = _ROLE_PATH + 5
 _KIND_PLACEHOLDER = "placeholder"
 _KIND_SOURCE = "source"
 _KIND_CURVE = "curve"
@@ -259,7 +261,7 @@ class DataPanel(QFrame):
         file_path = Path(source_path)
         if file_path.exists():
             size_hint = f"\n{_format_size(file_path.stat().st_size)} · 待解析"
-        item.setToolTip(0, f"{source_path}{size_hint}")
+        self._set_item_tooltip(item, f"{source_path}{size_hint}")
         self._source_items[source_path] = item
         self._source_curve_items.setdefault(source_path, {})
         self._sources.setExpanded(True)
@@ -285,7 +287,7 @@ class DataPanel(QFrame):
             tooltip.append(f"X 范围: {summary.x_min:.6g} – {summary.x_max:.6g}")
         if summary.cache_path is not None:
             tooltip.append("Parquet 缓存已写入" if not summary.from_cache else "缓存命中")
-        item.setToolTip(0, "\n".join(tooltip))
+        self._set_item_tooltip(item, "\n".join(tooltip))
 
         for curve in curves:
             self._upsert_curve(item, curve)
@@ -314,7 +316,7 @@ class DataPanel(QFrame):
         else:
             child.setText(0, label)
         child.setIcon(0, make_icon("chart-line", curve.color, 16))
-        child.setToolTip(0, tooltip)
+        self._set_item_tooltip(child, tooltip)
         self._apply_visibility(child, curve.visible)
 
         global_label = curve.name
@@ -331,7 +333,7 @@ class DataPanel(QFrame):
         else:
             global_item.setText(0, global_label)
         global_item.setIcon(0, make_icon("chart-line", curve.color, 16))
-        global_item.setToolTip(0, tooltip)
+        self._set_item_tooltip(global_item, tooltip)
         self._apply_visibility(global_item, curve.visible)
 
     def _apply_visibility(
@@ -348,19 +350,26 @@ class DataPanel(QFrame):
         finally:
             self._check_guard = False
 
+    @staticmethod
+    def _set_item_tooltip(item: QTreeWidgetItem, raw: str) -> None:
+        """Store the source text and show its localized form."""
+        item.setData(0, _ROLE_RAW_TOOLTIP, raw)
+        item.setToolTip(0, trf(raw))
+
     def add_derived_curve(self, curve: Curve) -> None:
         """Insert a processed/analysis curve under its own tree group."""
         item = self._derived_items.get(curve.id)
         if item is None:
             self._remove_placeholders(self._derived)
-            item = QTreeWidgetItem(self._derived, [curve.name])
+            item = QTreeWidgetItem(self._derived, [trf(curve.name)])
             item.setData(0, _ROLE_PATH, curve.source_path or "")
             item.setData(0, _ROLE_KIND, _KIND_CURVE)
             item.setData(0, _ROLE_CURVE_ID, curve.id)
             self._derived_items[curve.id] = item
-        item.setText(0, curve.name)
+        item.setData(0, _ROLE_RAW_NAME, curve.name)
+        item.setText(0, trf(curve.name))
         item.setIcon(0, make_icon("activity", curve.color, 16))
-        item.setToolTip(0, self._curve_tooltip(curve))
+        self._set_item_tooltip(item, self._curve_tooltip(curve))
         self._apply_visibility(item, curve.visible)
         self._derived.setExpanded(True)
         self._update_counts()
@@ -420,7 +429,7 @@ class DataPanel(QFrame):
         for item in items:
             if item is not None:
                 item.setIcon(0, make_icon(icon_name, curve.color, 16))
-                item.setToolTip(0, self._curve_tooltip(curve))
+                self._set_item_tooltip(item, self._curve_tooltip(curve))
 
     @staticmethod
     def _curve_tooltip(curve: Curve) -> str:
@@ -563,6 +572,17 @@ class DataPanel(QFrame):
                 child = group.child(index)
                 if child.data(0, _ROLE_KIND) == _KIND_PLACEHOLDER:
                     child.setText(0, trf(text))
+        for group in (self._sources, self._curves, self._derived):
+            stack = [group.child(i) for i in range(group.childCount())]
+            while stack:
+                item = stack.pop()
+                raw_name = item.data(0, _ROLE_RAW_NAME)
+                if raw_name:
+                    item.setText(0, trf(str(raw_name)))
+                raw_tooltip = item.data(0, _ROLE_RAW_TOOLTIP)
+                if raw_tooltip:
+                    item.setToolTip(0, trf(str(raw_tooltip)))
+                stack.extend(item.child(i) for i in range(item.childCount()))
 
     @staticmethod
     def _remove_placeholders(group: QTreeWidgetItem) -> None:
@@ -573,13 +593,14 @@ class DataPanel(QFrame):
 
     def _update_counts(self) -> None:
         self._sources.setText(
-            0, trf(f"数据源  ·  {len(self._source_items)}")
+            0, f"{tr('数据源')}  ·  {len(self._source_items)}"
         )
+        curve_label = "曲线" if current_language() == "zh" else "Curves"
         self._curves.setText(
-            0, trf(f"曲线  ·  {len(self._curve_items)}")
+            0, f"{curve_label}  ·  {len(self._curve_items)}"
         )
         self._derived.setText(
-            0, trf(f"派生曲线  ·  {len(self._derived_items)}")
+            0, f"{tr('派生曲线')}  ·  {len(self._derived_items)}"
         )
 
     def _on_selection_changed(

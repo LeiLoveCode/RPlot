@@ -13,6 +13,13 @@ import numpy as np
 
 from . import analysis, operations
 
+
+def _zh() -> bool:
+    """Return True when the UI language is Chinese (lazy Qt import)."""
+    from ..app.i18n import current_language
+
+    return current_language() == "zh"
+
 DERIVE_LABELS = {
     "filter": "滤波",
     "smooth": "平滑",
@@ -59,7 +66,11 @@ def derive_from_arrays(x, y, operation: str, params: dict | None = None) -> Deri
         peak_params = dict(values)
         peak_params.setdefault("max_peaks", 1)
         peaks = operations.find_peaks(xs, ys, **peak_params)
-        summary = f"检测到 {peaks.count} 个峰"
+        summary = (
+            f"检测到 {peaks.count} 个峰"
+            if _zh()
+            else f"Detected {peaks.count} peaks"
+        )
         return DerivedResult(
             np.asarray(peaks.x, dtype=np.float64),
             np.asarray(peaks.y, dtype=np.float64),
@@ -95,20 +106,42 @@ def derive_from_arrays(x, y, operation: str, params: dict | None = None) -> Deri
             amplitude,
             operation,
             "FFT 功率谱",
-            summary=f"{freq.size} 个频点 · 最高峰 {freq[int(np.argmax(amplitude))]:.6g} Hz"
-            if amplitude.size
-            else "无频点",
+            summary=(
+                f"{freq.size} 个频点 · 最高峰 "
+                f"{freq[int(np.argmax(amplitude))]:.6g} Hz"
+                if amplitude.size and _zh()
+                else (
+                    f"{freq.size} frequency bins · peak "
+                    f"{freq[int(np.argmax(amplitude))]:.6g} Hz"
+                    if amplitude.size
+                    else ("无频点" if _zh() else "No frequency bins")
+                )
+            ),
             mode="line",
         )
     if operation == "integral":
         ix, iy = analysis.cumulative_integral(xs, ys)
         total = float(iy[-1]) if iy.size else 0.0
         return DerivedResult(
-            ix, iy, operation, "累积积分", summary=f"总积分 {total:.6g}"
+            ix,
+            iy,
+            operation,
+            "累积积分",
+            summary=(
+                f"总积分 {total:.6g}"
+                if _zh()
+                else f"Total integral {total:.6g}"
+            ),
         )
     if operation == "derivative":
         dx, dy = analysis.derivative(xs, ys)
-        return DerivedResult(dx, dy, operation, "数值微分", summary="中心差分")
+        return DerivedResult(
+            dx,
+            dy,
+            operation,
+            "数值微分",
+            summary="中心差分" if _zh() else "Central difference",
+        )
     if operation == "baseline":
         bx, corrected, baseline = analysis.baseline_correct(
             xs,
@@ -121,7 +154,11 @@ def derive_from_arrays(x, y, operation: str, params: dict | None = None) -> Deri
             corrected,
             operation,
             "基线校正",
-            summary=f"{values.get('method', 'poly')} 基线已扣除",
+            summary=(
+                f"{values.get('method', 'poly')} 基线已扣除"
+                if _zh()
+                else f"{values.get('method', 'poly')} baseline removed"
+            ),
             meta={"baseline_range": (float(np.min(baseline)), float(np.max(baseline)))},
         )
     if operation == "peak_fit":
@@ -150,16 +187,22 @@ def derive_from_arrays(x, y, operation: str, params: dict | None = None) -> Deri
 def _filter_summary(params: dict) -> str:
     kind = str(params.get("kind", "butter"))
     label = operations.FILTER_LABELS.get(kind, kind)
-    return (
-        f"{label} · 截止 {float(params.get('cutoff', 0.0)):.6g} · "
-        f"{int(params.get('order', 4))} 阶"
-    )
+    cutoff = float(params.get("cutoff", 0.0))
+    order = int(params.get("order", 4))
+    if _zh():
+        return f"{label} · 截止 {cutoff:.6g} · {order} 阶"
+    return f"{label} · cutoff {cutoff:.6g} · order {order}"
 
 
 def _smooth_summary(params: dict) -> str:
+    window = int(params.get("window", 31))
     if params.get("method") == "moving":
-        return f"移动平均 · 窗口 {int(params.get('window', 31))} 点"
-    return (
-        f"Savitzky–Golay · 窗口 {int(params.get('window', 31))} 点 · "
-        f"{int(params.get('polyorder', 3))} 阶"
-    )
+        return (
+            f"移动平均 · 窗口 {window} 点"
+            if _zh()
+            else f"Moving average · window {window} points"
+        )
+    order = int(params.get("polyorder", 3))
+    if _zh():
+        return f"Savitzky–Golay · 窗口 {window} 点 · {order} 阶"
+    return f"Savitzky–Golay · window {window} points · order {order}"

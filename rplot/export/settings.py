@@ -163,8 +163,11 @@ class CurveSnapshot:
 
     @classmethod
     def from_curve(cls, curve) -> "CurveSnapshot":
+        # Import lazily so this module stays Qt-free at startup.
+        from ..app.i18n import trf
+
         return cls(
-            name=curve.name,
+            name=trf(curve.name),
             color=curve.color,
             x=curve.x,
             y=curve.y,

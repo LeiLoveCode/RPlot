@@ -2,9 +2,11 @@
 
 **Import millions of points. Process any interval. Export publication-ready figures.**
 
+![RPlot banner](docs/images/banner.png)
+
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 ![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey.svg)
-![Version 0.7.0](https://img.shields.io/badge/Version-0.7.0-green.svg)
+![Version 0.7.1](https://img.shields.io/badge/Version-0.7.1-green.svg)
 
 RPlot is a desktop application for importing experimental data, inspecting and
 cleaning signals, running whole-curve or interval-based processing, and
@@ -21,7 +23,24 @@ figure.
 
 [中文说明](#中文说明) · [Download](https://github.com/LeiLoveCode/RPlot/releases/latest)
 
+## What's New in 0.7.1
+
+- **Complete bilingual coverage** — dynamic curve names, history parameters,
+  tooltips, dialogs and painted canvas labels now follow the selected language;
+  switching languages no longer leaves mixed Chinese/English text.
+- **Reliable window close** — choosing "Discard changes" now closes the
+  application; save-then-close, discard and cancel paths are covered by
+  regression tests.
+- **New visual identity** — a new application logo and executable icon, a
+  full-colour empty-state illustration and a logo in the About dialog.
+- **Refreshed documentation** — every screenshot was regenerated for 0.7.1,
+  with a new README banner and welcome-screen image.
+
 ## Screenshots
+
+| Welcome / empty state |
+| --- |
+| ![Welcome screen](docs/images/welcome-empty.png) |
 
 | Light theme / main window | Peak annotations | High-contrast preset |
 | --- | --- | --- |
@@ -203,7 +222,7 @@ stored as a derived curve and can be exported on its own.
 ## Download and Run
 
 1. Open the [latest release](https://github.com/LeiLoveCode/RPlot/releases/latest).
-2. Download `RPlot-0.7.0-windows-x64.zip` and verify it with the published
+2. Download `RPlot-0.7.1-windows-x64.zip` and verify it with the published
    `SHA256` value if desired.
 3. Extract the archive and run `RPlot.exe`. No Python installation is required.
 4. Windows SmartScreen may warn about unsigned executables; after verifying the
@@ -257,7 +276,7 @@ dynamic linking under LGPLv3 and is not modified.
 
 [![许可证：GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 ![平台：Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey.svg)
-![版本 0.7.0](https://img.shields.io/badge/Version-0.7.0-green.svg)
+![版本 0.7.1](https://img.shields.io/badge/Version-0.7.1-green.svg)
 
 RPlot 用于导入实验数据、检查与清理信号、按整条曲线或区间处理数据，并导出
 可直接投稿的图形。界面支持 **英文（默认）** 与 **中文**，提供浅色/深色主题，
@@ -269,7 +288,21 @@ RPlot 同时重点解决通用绘图工具处理不好的两个问题：**打开
 
 [English](#rplot) · [下载最新版本](https://github.com/LeiLoveCode/RPlot/releases/latest)
 
+## 0.7.1 更新内容
+
+- **中英文全覆盖**：动态派生曲线名、历史参数、工具提示、对话框与画布绘制标签
+  均随当前语言切换，切换后不再残留中英混排。
+- **窗口关闭修复**：选择“放弃更改”后可以正常退出；保存后关闭、放弃与取消
+  三条路径均有回归测试覆盖。
+- **全新视觉形象**：新增应用 Logo 与可执行文件图标、全彩空状态插画，
+  关于对话框加入 Logo。
+- **文档图片整体更新**：全部截图按 0.7.1 重新生成，并新增 README 横幅与欢迎页图片。
+
 ## 界面截图
+
+| 欢迎页 / 空状态 |
+| --- |
+| ![欢迎页](docs/images/welcome-empty.png) |
 
 | 浅色主题主界面 | 多峰标注 | 高对比度预设 |
 | --- | --- | --- |
@@ -424,7 +457,7 @@ Lorentzian 峰拟合（峰中心、FWHM、面积）。所有分析结果都会�
 ## 下载与运行
 
 1. 打开 [最新发布页](https://github.com/LeiLoveCode/RPlot/releases/latest)。
-2. 下载 `RPlot-0.7.0-windows-x64.zip`，如有需要可用发布页提供的 `SHA256`
+2. 下载 `RPlot-0.7.1-windows-x64.zip`，如有需要可用发布页提供的 `SHA256`
    校验文件完整性。
 3. 解压后运行 `RPlot.exe`，无需安装 Python。
 4. 未签名程序可能触发 Windows SmartScreen 提示；校验哈希后可选择
